@@ -1,0 +1,556 @@
+:root {
+  /* Midnight Orchid */
+  --blue: #803abe;
+  --paper: #f9f6fc;
+  --ink: #15101e;
+  --shine: #d3a6ff;
+  --primary: #9254d8;
+  --depth: #4b2269;
+  --line: color-mix(in srgb, var(--ink) 16%, var(--paper));
+  --muted: color-mix(in srgb, var(--ink) 74%, var(--paper));
+  --soft: color-mix(in srgb, var(--blue) 15%, var(--paper));
+  --on-accent: white;
+  --surface: white;
+  --edge: color-mix(in srgb, var(--ink) 34%, var(--paper));
+}
+
+header,
+.skip {
+  background: var(--paper);
+}
+#about,
+#experience {
+  background: var(--surface);
+}
+.actions .primary {
+  color: var(--on-accent);
+}
+.resume:hover,
+.actions a:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+.resume,
+.actions a:not(.primary) {
+  border-color: var(--edge);
+}
+.brand img {
+  display: none;
+}
+.brand:before {
+  content: '';
+  width: 42px;
+  height: 36px;
+  background: var(--blue);
+  mask: url('/logo-mark.svg') center/contain no-repeat;
+}
+i {
+  box-shadow: 0 0 0 5px var(--soft);
+}
+article:nth-of-type(n) .visual {
+  background: var(--soft);
+}
+
+figcaption {
+  color: var(--muted);
+}
+.bar {
+  gap: 18px;
+}
+nav {
+  margin: auto;
+}
+.theme {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  flex: none;
+}
+.theme:hover {
+  background: var(--soft);
+}
+.art {
+  display: grid;
+  place-items: center;
+  animation: enter 0.45s ease-out;
+}
+
+@media (max-width: 950px) {
+  .theme {
+    margin-left: auto;
+  }
+  .resume {
+    margin-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  .brand:before {
+    width: 30px;
+  }
+  .bar {
+    gap: 6px;
+  }
+  .theme {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 410px) {
+  .resume svg {
+    display: none;
+  }
+  .brand {
+    font-size: 13px;
+  }
+  .resume {
+    padding: 0 7px;
+  }
+}
+@media (max-width: 355px) {
+  .brand {
+    font-size: 12px;
+  }
+  .brand:before {
+    width: 24px;
+  }
+  .bar {
+    gap: 2px;
+  }
+}
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --paper: #15101e;
+  --ink: #f9f6fc;
+  --blue: #c69afc;
+  --surface: color-mix(in srgb, var(--paper) 96%, white);
+  --on-accent: var(--paper);
+}
+.instrument {
+  width: min(100%, 66svh);
+  display: grid;
+  justify-items: center;
+}
+@media (max-width: 760px) {
+  .instrument {
+    width: min(100%, 430px);
+  }
+}
+
+.instrument canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  margin: 0;
+  touch-action: none;
+  cursor: grab;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--blue) 14%, transparent),
+    transparent
+  );
+}
+.instrument canvas:active {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .art {
+    animation: none;
+  }
+}
+
+/* Section navigation */
+header.pinned {
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+nav a {
+  position: relative;
+}
+nav a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transition: transform 0.28s ease;
+}
+nav a[aria-current]::after,
+nav a:hover::after {
+  transform: scaleX(1);
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 28% 47% at 78% 47%,
+    color-mix(in srgb, var(--shine) 14%, transparent),
+    transparent
+  );
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(
+    320px circle at var(--px, 75%) var(--py, 45%),
+    color-mix(in srgb, var(--primary) 12%, transparent),
+    transparent
+  );
+}
+.copy {
+  animation: none;
+}
+.copy > * {
+  animation: enter 0.55s ease-out backwards;
+}
+.copy h1 {
+  animation-delay: 0.08s;
+}
+.copy p {
+  animation-delay: 0.16s;
+}
+.copy .actions {
+  animation-delay: 0.24s;
+}
+.arrived {
+  animation: enter 0.55s ease-out backwards;
+}
+#about .lead {
+  animation-delay: 0.08s;
+}
+#about .lead + p {
+  animation-delay: 0.16s;
+}
+.tools:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.tools:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+article:nth-of-type(n) .visual {
+  position: relative;
+  background: linear-gradient(
+    125deg,
+    var(--soft),
+    color-mix(in srgb, var(--shine) 17%, var(--paper))
+  );
+}
+.visual img {
+  transform-origin: var(--px, 50%) var(--py, 50%);
+  transition: transform 0.4s ease;
+}
+.timeline {
+  position: relative;
+  padding-left: 32px;
+}
+.timeline::before,
+.timeline::after {
+  position: absolute;
+  content: '';
+  left: 5px;
+  top: 6px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.timeline::after {
+  background: linear-gradient(var(--blue), var(--shine));
+  transform-origin: top;
+  transform: scaleY(var(--progress, 0));
+}
+.job small {
+  position: relative;
+}
+.job small::before {
+  content: '';
+  position: absolute;
+  left: -32px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 5px var(--surface);
+  z-index: 1;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero:hover::after {
+    opacity: 1;
+  }
+  :is(.actions a, .email a, .resume):hover {
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+  .visual:is(:hover, :focus-visible) img {
+    transform: scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline::after {
+    transform: none;
+  }
+  .visual:hover img,
+  a:hover svg {
+    transform: none;
+  }
+}
+
+.archive {
+  margin-top: clamp(52px, 7vw, 110px);
+}
+.archive h3 {
+  font-size: clamp(38px, 4.6vw, 74px);
+}
+.archive h3 span,
+.archive svg {
+  color: var(--blue);
+}
+.archive h4 {
+  font:
+    500 13px 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin: 48px 0 20px;
+  color: var(--blue);
+}
+.archive h5 {
+  font-size: clamp(20px, 1.65vw, 27px);
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  margin: 0;
+}
+.archive p {
+  font-size: clamp(15px, 1.1vw, 18px);
+}
+.archive b {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  margin: 12px 0 0;
+}
+.apps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 36px);
+}
+.app-link {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 10px;
+}
+.app-link h5 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.app-link b {
+  margin-top: auto;
+  padding-top: 6px;
+}
+.screens {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  overflow: hidden;
+  aspect-ratio: 1.17;
+  border-radius: 22px;
+  background: radial-gradient(
+    ellipse at top left,
+    color-mix(in srgb, var(--shine) 28%, var(--paper)),
+    var(--soft)
+  );
+}
+.phone {
+  position: relative;
+  width: 31%;
+  aspect-ratio: 0.46;
+  overflow: hidden;
+  border-radius: 14% / 7%;
+  box-shadow: 0 10px 18px #180b382b;
+  transition: transform 0.4s ease;
+  transform: translateY(-5%);
+}
+.phone + .phone {
+  transform: translateY(5%);
+}
+.phone img {
+  position: absolute;
+  width: 159%;
+  height: auto;
+  left: -29.5%;
+  top: -23%;
+}
+.app-link:nth-child(2) .phone {
+  aspect-ratio: 0.55;
+  background: #030303;
+  box-shadow:
+    0 0 0 2px #242229,
+    0 10px 18px #180b382b;
+}
+.app-link:nth-child(2) .phone img {
+  width: 125%;
+  left: -12.5%;
+  top: -19%;
+}
+.app-link:nth-child(3) .phone img {
+  width: 141%;
+  left: -20.5%;
+  top: -7.5%;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .app-link:hover .phone {
+    transform: translateY(0);
+  }
+}
+.systems {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.systems li {
+  border-top: 1px solid var(--line);
+  padding: 28px 0;
+  display: grid;
+  grid-template-columns: 36px 34% 1fr;
+  gap: 24px;
+}
+.systems svg {
+  width: 28px;
+  height: 28px;
+}
+#contact {
+  padding-bottom: 8px;
+  background: radial-gradient(
+    ellipse 35% 60% at 78% 40%,
+    var(--soft),
+    transparent
+  );
+}
+.contact-content {
+  display: grid;
+  grid-template-columns: 60% 40%;
+  align-items: center;
+}
+.plane {
+  width: 100%;
+  height: auto;
+}
+#contact h2 {
+  font-size: clamp(62px, 7.6vw, 126px);
+  margin: 24px 0 16px;
+}
+.email {
+  gap: 18px;
+  margin-top: 24px;
+}
+.email a {
+  font-size: clamp(17px, 2.1vw, 34px);
+  color: var(--blue);
+  letter-spacing: -0.035em;
+  min-height: 44px;
+  font-weight: 700;
+}
+.email a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.email button {
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  flex: none;
+}
+.email button:hover {
+  background: var(--soft);
+}
+#contact footer {
+  border-color: var(--line);
+  margin-top: 38px;
+}
+@media (max-width: 850px) {
+  .apps {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .app-link {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    column-gap: 24px;
+    align-content: center;
+    grid-template-rows: 1fr auto 1fr;
+  }
+  .app-link h5 {
+    align-self: end;
+    margin: 0;
+  }
+  .app-link b {
+    margin: 0;
+    align-self: start;
+  }
+  .screens {
+    grid-row: 1/4;
+    align-self: center;
+  }
+  .systems li {
+    gap: 12px;
+    grid-template-columns: 32px 1fr;
+  }
+  .systems li div {
+    grid-column: 2;
+  }
+}
+@media (max-width: 580px) {
+  .app-link {
+    display: flex;
+  }
+  .app-link h5 {
+    align-self: stretch;
+    margin-top: 8px;
+  }
+  .screens {
+    width: 100%;
+    aspect-ratio: 1.38;
+  }
+  .phone {
+    width: 27%;
+  }
+  .apps {
+    gap: 42px;
+  }
+  .contact-content {
+    display: block;
+    position: relative;
+  }
+  .plane {
+    position: absolute;
+    right: 0;
+    top: -12px;
+    width: 24%;
+  }
+  #contact {
+    background: var(--paper);
+  }
+  .email {
+    gap: 8px;
+  }
+  .email a {
+    font-size: clamp(15px, 4.7vw, 24px);
+  }
+  #contact footer {
+    margin-top: 16px;
+  }
+}
+#more-projects { scroll-margin-top: 32px; }

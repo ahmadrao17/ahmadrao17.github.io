@@ -1,17 +1,32 @@
-import { useState } from 'react'
+import { useMotion } from './motion'
+import { useState, useEffect, useLayoutEffect } from 'react'
 import {
-  ArrowRight,
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  Check,
+  MapPin,
   ArrowUpRight,
   AudioLines,
   BookOpenText,
   Download,
   FileQuestion,
-  Mail,
   Menu,
   MessageSquareText,
   Share2,
   X,
 } from 'lucide-react'
+
+import { Keyboard } from './Experiments'
+import { Sun, Moon } from 'lucide-react'
+
+function preference(key, fallback) {
+  try {
+    return localStorage.getItem('ma-' + key) ?? fallback
+  } catch {
+    return fallback
+  }
+}
 
 const base = import.meta.env.BASE_URL
 const email = 'ahmadrao17@gmail.com'
@@ -19,266 +34,550 @@ const resume = `${base}Muhammad_Ahmad_Resume.pdf`
 
 const projects = [
   {
+    name: 'GameWisp',
+    domain: 'AI game discovery & guidance',
+    description:
+      'I built a semantic search engine that lets players describe the game they want in their own words. For hints and recaps, Wisp retrieves only the story sections the player has reached to avoid spoilers.',
+    focus: ['Next.js', 'Django', 'OpenAI', 'pgvector'],
+    url: 'https://gamewisp.site/',
+    image: 'projects/gamewisp.jpg',
+    size: [1340, 798],
+    imageAlt:
+      'GameWisp search for a detective story the player can solve themselves',
+  },
+  {
     name: 'GWG Platform',
     domain: 'Compliance technology',
-    description: 'Role-specific review queues, KYC dossiers, screening workflows, and auditable forms for a multi-tenant Swiss AML platform.',
+    description:
+      'I built review queues and customer checks for a Swiss anti-money laundering platform. Reviewers can follow a case from screening to a documented decision.',
     focus: ['Django', 'DRF', 'React', 'TypeScript'],
     url: 'https://www.gwg-plattform.ch/en/home-2/',
     image: 'projects/gwg-dashboard.png',
     size: [1916, 753],
-    imageAlt: 'GWG Platform dashboard showing a contracting party form and review actions',
+    imageAlt:
+      'GWG administrator dashboard with a contracting party form and screening actions',
   },
   {
     name: 'SpexBot',
     domain: 'Healthcare automation',
-    description: 'Claims, eligibility, inventory, and order automation across optical practice systems, EHRs, and insurers.',
+    description:
+      'I automated claims, eligibility checks and orders across insurers and optical practice systems, cutting down on manual data entry for clinic teams.',
     focus: ['Django', 'Selenium', 'Celery', 'React'],
     url: 'https://spexbot.com/',
-    image: 'projects/spexbot.jpg',
-    size: [1440, 680],
-    imageAlt: 'SpexBot website describing eyecare administration automation',
+    image: 'projects/spex-claims.png',
+    size: [1080, 565],
+    imageAlt: 'SpexBot showing its automated VSP claims submission workflow',
   },
   {
     name: 'ATTDE',
     domain: 'Events and community',
-    description: 'Onboarding and organization-owned content workflows, with improvements to Stripe checkout and webhooks.',
+    description:
+      'I built onboarding and publishing flows for event organizers and improved how Stripe payments are handled after checkout.',
     focus: ['Django', 'Celery', 'PostgreSQL', 'Stripe'],
     url: 'https://www.allthethingstodoeverywhere.com/home',
-    image: 'projects/attde.jpg',
-    size: [740, 760],
-    imageAlt: 'ATTDE onboarding screen with event interest choices',
+    image: 'projects/attde-discovery.jpg',
+    size: [1150, 650],
+    imageAlt:
+      'ATTDE activity discovery page with category filters and event search',
   },
   {
     name: 'Gaggle App',
     domain: 'Mobile application',
-    description: 'Provider discovery with location, age, rating, and provider filters, plus favorites, follows, reviews, and Firebase features.',
+    description:
+      'Families can find activities by location, age and rating, save favorites and review providers.',
     focus: ['Flutter', 'Firebase', 'Firestore'],
     url: 'https://play.google.com/store/apps/details?id=com.flock.team.app',
-    image: 'projects/gaggle.jpg',
-    size: [940, 360],
-    imageAlt: 'Gaggle App store screenshots',
+    screens: ['gaggle1.jpg', 'gaggle2.jpg'],
+    imageAlt: 'Activity details and provider filters',
   },
   {
     name: 'Audio Quran',
     domain: 'Mobile audio application',
-    description: 'A cross-platform recitation player with downloads, favorites, repeat playback, and in-app purchases.',
+    description:
+      'A cross-platform recitation player with downloads, favorites, repeat playback, and in-app purchases.',
     focus: ['Flutter', 'Firebase', 'In-app purchases'],
     url: 'https://play.google.com/store/apps/details?id=com.ahsan.audioquran&hl=en',
-    image: 'projects/audio-quran.jpg',
-    size: [940, 360],
-    imageAlt: 'Audio Quran app store screenshots',
+    screens: ['audio0.png', 'audio1.png'],
+    imageAlt: 'Recitation player and reciter selection',
   },
   {
     name: 'Bayan ul Quran',
     domain: 'Mobile reference application',
-    description: 'A Flutter reference app with recitation, Ayat search, multilingual content, and Tafseer lectures.',
+    description:
+      'Search for an Ayat, listen to recitations and explore Tafseer lectures in multiple languages.',
     focus: ['Flutter', 'Dart', 'Mobile'],
     url: 'https://play.google.com/store/apps/details?id=com.app.drisrar&hl=en',
-    image: 'projects/bayan-ul-quran.jpg',
-    size: [940, 360],
-    imageAlt: 'Bayan ul Quran app store screenshots',
+    screens: ['bayan1.png', 'bayan2.png'],
+    imageAlt: 'Bayan ul Quran home screen and Surah list',
   },
   {
     name: 'AI Voice and Chat Support Agent',
     domain: 'Customer support automation',
-    description: 'A voice and chat agent for product questions, with Flask and Odoo integrations for knowledge updates and lead creation.',
+    description:
+      'A voice and chat agent for product questions, with Flask and Odoo integrations for knowledge updates and lead creation.',
     focus: ['OpenAI API', 'ElevenLabs', 'Flask', 'Odoo'],
     icon: AudioLines,
   },
   {
     name: 'AI Chat Assistant — Nurtureful Psychology',
     domain: 'Website guidance',
-    description: 'A website assistant using a structured company profile and retrieval-augmented responses to guide visitors.',
+    description:
+      'A website assistant using a structured company profile and retrieval-augmented responses to guide visitors.',
     focus: ['OpenAI API', 'RAG', 'Chatbot'],
     icon: MessageSquareText,
   },
   {
     name: 'AI Course Test Generator',
     domain: 'Education automation',
-    description: 'A Flask API that turns uploaded course material into multiple-choice tests and returns formatted Excel files.',
+    description:
+      'A Flask API that turns uploaded course material into multiple-choice tests and returns formatted Excel files.',
     focus: ['Python', 'Flask', 'OpenAI API'],
     icon: FileQuestion,
   },
   {
     name: 'AI Support Assistant',
     domain: 'Knowledge-based support',
-    description: 'Reusable scripts for assistant setup, knowledge-file ingestion, instruction updates, and support-conversation tests.',
+    description:
+      'Reusable scripts for assistant setup, knowledge-file ingestion, instruction updates, and support-conversation tests.',
     focus: ['Python', 'OpenAI API', 'Vector stores'],
     icon: BookOpenText,
   },
   {
     name: 'Backend Social Feed API',
     domain: 'Content platform API',
-    description: 'A social feed backend structured around users, content, permissions, serializers, and REST endpoints.',
+    description:
+      'A social feed backend structured around users, content, permissions, serializers, and REST endpoints.',
     focus: ['Django', 'DRF', 'django-filter'],
     icon: Share2,
   },
 ]
 
 const toolkit = [
-  { name: 'Backend', skills: ['Python', 'Django', 'Django REST Framework', 'Flask', 'PostgreSQL'] },
-  { name: 'Automation', skills: ['Celery', 'Redis', 'Selenium', 'Webhooks', 'Third-party APIs'] },
-  { name: 'Product', skills: ['React', 'TypeScript', 'Flutter', 'Firebase', 'Stripe'] },
+  {
+    name: 'Backend',
+    skills: [
+      'Python',
+      'Django',
+      'Django REST Framework',
+      'Flask',
+      'PostgreSQL',
+    ],
+  },
+  {
+    name: 'Automation',
+    skills: ['Celery', 'Redis', 'Selenium', 'Webhooks', 'Third-party APIs'],
+  },
+  {
+    name: 'Product',
+    skills: ['React', 'TypeScript', 'Flutter', 'Firebase', 'Stripe'],
+  },
 ]
 
-function ProjectName({ project }) {
-  if (!project.url) return project.name
-  return (
-    <a href={project.url} target="_blank" rel="noopener noreferrer" className="project-name-link">
-      {project.name}<ArrowUpRight size={20} strokeWidth={1.7} aria-hidden="true" />
+const nav = ['About', 'Work', 'Experience', 'Contact']
+const profiles = (
+  <div className="profiles">
+    <a href="https://github.com/ahmadrao17">
+      GitHub <ArrowUpRight />
     </a>
+    <a href="https://www.linkedin.com/in/ahmadrao17/">
+      LinkedIn <ArrowUpRight />
+    </a>
+  </div>
+)
+
+function Clock() {
+  const format = () =>
+    new Date().toLocaleTimeString('en-GB', {
+      timeZone: 'Asia/Karachi',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  const [time, setTime] = useState(format)
+  useEffect(() => {
+    const timer = setInterval(() => setTime(format()), 10000)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <span className="location">
+      <MapPin /> Lahore, Pakistan <time>{time} PKT</time>
+    </span>
   )
 }
 
-function ProjectImage({ project, className = '' }) {
+function Header({ dark, setDark }) {
+  const [open, toggle] = useState(false)
+  const [active, setActive] = useState('')
+  useEffect(() => {
+    function update() {
+      const sections = [...document.querySelectorAll('main section[id]')]
+      const current = sections
+        .filter((s) => s.getBoundingClientRect().top <= innerHeight * 0.32)
+        .pop()
+      setActive(
+        scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+          ? 'contact'
+          : current?.id,
+      )
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
   return (
-    <img
-      className={className}
-      src={`${base}${project.image}`}
-      width={project.size[0]}
-      height={project.size[1]}
-      alt={project.imageAlt}
-      loading="lazy"
-      decoding="async"
-    />
-  )
-}
-
-function SkillList({ skills }) {
-  return <ul className="skill-list" aria-label="Technologies">{skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-}
-
-function FeaturedProject({ project, position }) {
-  return (
-    <article className={`featured-project featured-project-${position}`}>
-      <a className="featured-media" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.name} website`}>
-        <div className="media-browser-bar" aria-hidden="true"><span /><span /><span /></div>
-        <ProjectImage project={project} />
-      </a>
-      <div className="featured-copy">
-        <p className="project-domain">{project.domain}</p>
-        <h3><ProjectName project={project} /></h3>
-        <p className="project-description">{project.description}</p>
-        <SkillList skills={project.focus} />
-        <a className="visit-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.name} public site`}>View public site <ArrowUpRight size={18} aria-hidden="true" /></a>
+    <header
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          toggle(false)
+          document.querySelector('.menu').focus()
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) toggle(false)
+      }}
+    >
+      <div className="wrap bar">
+        <a className="brand" href="#top" onClick={() => toggle(false)}>
+          <img src={base + 'logo-mark.svg'} alt="" width="42" height="36" />
+          Muhammad Ahmad
+        </a>
+        <button
+          className="menu"
+          aria-expanded={open}
+          aria-controls="nav"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          onClick={() => toggle(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav id="nav" className={open ? 'open' : ''}>
+          {nav.map((label) => (
+            <a
+              key={label}
+              href={'#' + label.toLowerCase()}
+              aria-current={
+                active === label.toLowerCase() ? 'location' : undefined
+              }
+              onClick={() => toggle(false)}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <button
+          className="theme"
+          aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={dark ? 'Light theme' : 'Dark theme'}
+          onClick={() => setDark(!dark)}
+        >
+          {dark ? <Sun /> : <Moon />}
+        </button>
+        <a className="resume" href={resume} download>
+          Résumé <Download />
+        </a>
       </div>
-    </article>
+    </header>
   )
 }
 
-function IndexProject({ project }) {
-  const Icon = project.icon
+function Work() {
   return (
-    <article className="index-project">
-      <div className={`index-visual ${project.image ? 'index-visual-image' : 'index-visual-icon'}`} aria-hidden={!project.image}>
-        {project.image ? <ProjectImage project={project} /> : <Icon size={30} strokeWidth={1.5} aria-hidden="true" />}
-      </div>
-      <div className="index-copy">
-        <p className="project-domain">{project.domain}</p>
-        <h4><ProjectName project={project} /></h4>
-        <p>{project.description}</p>
-        <SkillList skills={project.focus} />
-      </div>
-    </article>
-  )
-}
-
-function App() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const closeMenu = () => setMenuOpen(false)
-
-  return (
-    <>
-      <a className="skip-link" href="#main">Skip to content</a>
-      <header className="site-header" id="top">
-        <div className="header-inner page-width">
-          <a className="brand" href="#top" onClick={closeMenu} aria-label="Muhammad Ahmad, back to top"><img className="brand-mark" src={`${base}logo-mark.svg`} width="46" height="46" alt="" /><span className="brand-name">Muhammad Ahmad</span></a>
-          <nav className={`site-nav ${menuOpen ? 'is-open' : ''}`} id="main-nav" aria-label="Main navigation">
-            <a href="#about" onClick={closeMenu}>About</a>
-            <a href="#work" onClick={closeMenu}>Work</a>
-            <a href="#experience" onClick={closeMenu}>Experience</a>
-            <a href="#stack" onClick={closeMenu}>Stack</a>
-            <a href="#contact" onClick={closeMenu}>Contact</a>
-            <a className="nav-resume" href={resume} download="Muhammad_Ahmad_Resume.pdf" onClick={closeMenu}>Download résumé <Download size={17} aria-hidden="true" /></a>
-          </nav>
-          <a className="header-resume" href={resume} download="Muhammad_Ahmad_Resume.pdf">Résumé <Download size={17} aria-hidden="true" /></a>
-          <button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="main-nav" onClick={() => setMenuOpen(!menuOpen)}>
-            {menuOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
-          </button>
+    <section id="work">
+      <div className="wrap">
+        <small>02 / Portfolio</small>
+        <h2>
+          Selected work<span>.</span>
+        </h2>
+        {projects
+          .filter((p) => p.image)
+          .map((p) => (
+            <article
+              key={p.name}
+              id={p.name === 'GameWisp' ? 'gamewisp' : undefined}
+            >
+              <a className="visual" href={p.url} aria-label={`Visit ${p.name}`}>
+                <img
+                  src={base + p.image}
+                  alt={p.imageAlt}
+                  width={p.size[0]}
+                  height={p.size[1]}
+                  loading="lazy"
+                />
+              </a>
+              <div>
+                <small>{p.domain}</small>
+                <h3>
+                  <a href={p.url}>
+                    {p.name} <ArrowUpRight />
+                  </a>
+                </h3>
+                <p>{p.description}</p>
+                <b>{p.focus.join('   /   ')}</b>
+              </div>
+            </article>
+          ))}
+        <div id="more-projects" className="archive">
+          <h3>
+            More projects<span>.</span>
+          </h3>
+          <h4>Mobile apps</h4>
+          <div className="apps">
+            {projects
+              .filter((p) => p.screens)
+              .map((p) => (
+                <a
+                  className="app-link"
+                  key={p.name}
+                  href={p.url}
+                  aria-label={p.name + ' on Google Play'}
+                >
+                  <div className="screens" role="img" aria-label={p.imageAlt}>
+                    {p.screens.map((file) => (
+                      <div className="phone" key={file}>
+                        <img
+                          loading="lazy"
+                          src={base + 'projects/' + file}
+                          alt=""
+                          width="472"
+                          height="840"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <h5>
+                    {p.name} <ArrowUpRight />
+                  </h5>
+                  <p>{p.description}</p>
+                  <b>{p.focus.join(' / ')}</b>
+                </a>
+              ))}
+          </div>
+          <h4>AI &amp; backend</h4>
+          <ul className="systems">
+            {projects
+              .filter((p) => p.icon)
+              .map((p) => (
+                <li key={p.name}>
+                  <p.icon aria-hidden="true" />
+                  <h5>{p.name}</h5>
+                  <div>
+                    <p>{p.description}</p>
+                    <b>{p.focus.join(' / ')}</b>
+                  </div>
+                </li>
+              ))}
+          </ul>
         </div>
-      </header>
-
-      <main id="main">
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="page-width hero-grid">
-            <div className="hero-copy">
-              <p className="hero-identity">Software engineer in Lahore, Pakistan</p>
-              <h1 id="hero-title">Muhammad<br />Ahmad<span>.</span></h1>
-              <p className="hero-statement">I turn complex workflows into dependable software.</p>
-              <p className="hero-detail">Python, Django, and practical product engineering across compliance, healthcare, events, and automation.</p>
-              <div className="hero-actions">
-                <a className="button-primary" href="#work">See selected work <ArrowRight size={19} aria-hidden="true" /></a>
-                <a className="button-secondary" href={resume} download="Muhammad_Ahmad_Resume.pdf">Download résumé <Download size={18} aria-hidden="true" /></a>
-              </div>
-            </div>
-            <div className="hero-showcase" aria-hidden="true">
-              <div className="showcase-main">
-                <div className="showcase-label"><span>GWG Platform</span><span>Compliance workflows</span></div>
-                <img src={`${base}projects/gwg-dashboard.png`} width="1916" height="753" alt="" fetchPriority="high" decoding="async" />
-              </div>
-              <div className="showcase-pair">
-                <div><span>SpexBot</span><img src={`${base}projects/spexbot.jpg`} width="1440" height="680" alt="" decoding="async" /></div>
-                <div><span>ATTDE</span><img src={`${base}projects/attde.jpg`} width="740" height="760" alt="" decoding="async" /></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="about-section" id="about" aria-labelledby="about-title">
-          <div className="page-width about-grid">
-            <h2 id="about-title">Engineering, with the product in mind.</h2>
-            <div className="about-copy">
-              <p>I work across backend systems, integrations, and automation. My experience spans compliance technology, events platforms, healthcare workflows, and AI support tools.</p>
-              <p>I talk with clients to understand their needs, help shape solutions, and lead features through delivery. I care about the details that keep software useful after launch.</p>
-              <div className="about-disciplines" aria-label="Areas of work"><span>Backend systems</span><span>Automation</span><span>Product delivery</span><span>Client collaboration</span></div>
-            </div>
-          </div>
-        </section>
-
-        <section className="work-section" id="work" aria-labelledby="work-title">
-          <div className="page-width">
-            <div className="section-heading">
-              <h2 id="work-title">Selected work</h2>
-              <p>Three platforms where I build product workflows, integrations, and automation.</p>
-            </div>
-            <div className="featured-list">{projects.slice(0, 3).map((project, index) => <FeaturedProject key={project.name} project={project} position={index + 1} />)}</div>
-            <div className="more-heading"><h3>More projects</h3><p>Mobile apps, AI tools, and APIs from earlier work.</p></div>
-            <div className="project-index">{projects.slice(3).map((project) => <IndexProject key={project.name} project={project} />)}</div>
-          </div>
-        </section>
-
-        <section className="experience-section" id="experience" aria-labelledby="experience-title">
-          <div className="page-width experience-grid">
-            <div className="experience-heading"><h2 id="experience-title">Experience</h2><p>From mobile applications and support tools to production Python platforms.</p></div>
-            <div className="timeline">
-              <article><p className="timeline-years">2025 – Present</p><div><h3>Software Engineer</h3><p className="timeline-company">BarqDev</p><p>Backend engineering, product workflows, integrations, and automation across GWG Platform, SpexBot, and ATTDE.</p></div></article>
-              <article><p className="timeline-years">2023 – 2025</p><div><h3>Associate Software Engineer</h3><p className="timeline-company">Visiomate</p><p>APIs, business automation, AI support tools, and cross-platform application development.</p></div></article>
-              <article><p className="timeline-years">2020 – 2024</p><div><h3>BS Computer Science</h3><p className="timeline-company">UET Lahore</p><p>Software engineering, databases, algorithms, and applied computing.</p></div></article>
-            </div>
-          </div>
-        </section>
-
-        <section className="stack-section" id="stack" aria-labelledby="stack-title">
-          <div className="page-width stack-grid"><div><h2 id="stack-title">Tools I use</h2><p>Technologies I have used across the work above.</p></div><div className="stack-list">{toolkit.map((group) => <div className="stack-row" key={group.name}><h3>{group.name}</h3><ul>{group.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul></div>)}</div></div>
-        </section>
-
-        <section className="contact-section" id="contact" aria-labelledby="contact-title">
-          <div className="page-width contact-grid"><div><h2 id="contact-title">Talk through your next build.</h2><p>Backend engineering, useful automation, or a product idea that needs a practical plan.</p></div><div className="contact-actions"><a className="contact-email" href={`mailto:${email}`}>{email}<ArrowUpRight size={25} aria-hidden="true" /></a><div className="contact-socials"><a href="https://github.com/ahmadrao17" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={17} aria-hidden="true" /></a><a href="https://www.linkedin.com/in/ahmadrao17" target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={17} aria-hidden="true" /></a></div></div></div>
-        </section>
-      </main>
-      <footer className="site-footer"><div className="page-width footer-inner"><span>Muhammad Ahmad · Software Engineer</span><a href={`mailto:${email}`}><Mail size={16} aria-hidden="true" /> Email</a><span>Lahore, Pakistan</span></div></footer>
-    </>
+      </div>
+    </section>
   )
 }
 
-export default App
+function Contact() {
+  const [status, setStatus] = useState('')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(email)
+      setStatus('Copied')
+    } catch {
+      setStatus('Select the address to copy it')
+    }
+    setTimeout(() => setStatus(''), 3000)
+  }
+  return (
+    <section id="contact">
+      <div className="wrap">
+        <div className="contact-content">
+          <div>
+            <small>04 / Contact</small>
+            <h2>
+              Let’s talk<span>.</span>
+            </h2>
+            <p>Have a project in mind or a role you’d like to discuss?</p>
+            <div className="email">
+              <a href={'mailto:' + email}>
+                {email} <ArrowUpRight />
+              </a>
+              <button aria-label="Copy email address" onClick={copy}>
+                {status === 'Copied' ? <Check /> : <Copy />}
+              </button>
+            </div>
+            <div role="status">{status}</div>
+          </div>
+          <svg className="plane" viewBox="0 0 440 280" aria-hidden="true">
+            <defs>
+              <linearGradient id="fold" x1="0" x2="1" y1="1" y2="0">
+                <stop stopColor="var(--primary)" />
+                <stop offset="1" stopColor="var(--shine)" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M8 237C122 290 206 173 143 164S113 286 257 160"
+              fill="none"
+              stroke="var(--blue)"
+              strokeWidth="2"
+              strokeDasharray="6 9"
+              strokeLinecap="round"
+            />
+            <path d="M158 103 402 27 254 138Z" fill="url(#fold)" />
+            <path d="M254 138 402 27 277 208Z" fill="var(--depth)" />
+            <path d="M277 208 279 155 320 167Z" fill="var(--primary)" />
+            <path d="M279 155 402 27 357 205Z" fill="url(#fold)" />
+          </svg>
+        </div>
+        <footer>
+          {profiles}
+          <a href="#top">
+            Back to top <ArrowUp />
+          </a>
+        </footer>
+      </div>
+    </section>
+  )
+}
+
+export default function App() {
+  const [dark, setDark] = useState(
+    () =>
+      preference(
+        'mode',
+        matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+      ) === 'dark',
+  )
+  useMotion()
+  useEffect(() => {
+    const hash = location.hash
+    if (!hash) return
+    let cancelled = false
+    document.fonts.ready.then(() => {
+      if (!cancelled && location.hash === hash) {
+        document
+          .getElementById(hash.slice(1))
+          ?.scrollIntoView({ behavior: 'instant' })
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.dataset.mode = dark ? 'dark' : 'light'
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(root).getPropertyValue('--paper').trim()
+    try {
+      localStorage.setItem('ma-mode', root.dataset.mode)
+    } catch {
+      /* Storage may be disabled. */
+    }
+  }, [dark])
+  return (
+    <div id="top">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <Header dark={dark} setDark={setDark} />
+      <main id="main">
+        <div className="wrap intro">
+          <div className="hero">
+            <div className="copy">
+              <small>
+                <i />
+                Full-stack software engineer
+              </small>
+              <h1>
+                Muhammad
+                <br />
+                Ahmad<span>.</span>
+              </h1>
+              <p>
+                I build Python backends, React interfaces and automation for
+                teams in healthcare, compliance and events.
+              </p>
+              <div className="actions">
+                <a className="primary" href="#work">
+                  View work <ArrowDown />
+                </a>
+                <a href="#contact">
+                  Get in touch <ArrowUpRight />
+                </a>
+              </div>
+            </div>
+            <div className="art">
+              <Keyboard />
+            </div>
+          </div>
+          <div className="rail">
+            <Clock />
+            {profiles}
+          </div>
+        </div>
+        <section id="about">
+          <div className="wrap split">
+            <div>
+              <small>01 / About</small>
+              <h2>
+                How I work<span>.</span>
+              </h2>
+            </div>
+            <div>
+              <p className="lead">
+                I start with the people who use the software. What takes too
+                long? Where do mistakes creep in?
+              </p>
+              <p>
+                At BarqDev, I work directly with clients to map out those
+                problems and lead features through delivery. My strongest work
+                is in Python and Django, from designing APIs to connecting
+                systems that need to share data.
+              </p>
+              <div id="stack">
+                {toolkit.map((t) => (
+                  <div className="tools" key={t.name}>
+                    <strong>{t.name}</strong>
+                    {t.skills.join(', ')}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+        <Work />
+        <section id="experience">
+          <div className="wrap split">
+            <div>
+              <small>03 / Background</small>
+              <h2>
+                Experience<span>.</span>
+              </h2>
+            </div>
+            <div className="timeline">
+              {[
+                [
+                  '2025 – Present',
+                  'BarqDev',
+                  'Software Engineer',
+                  'I lead features across GWG Platform, SpexBot and ATTDE and represent the engineering team in client meetings and recruitment events.',
+                ],
+                [
+                  '2023 – 2025',
+                  'Visiomate',
+                  'Associate Software Engineer',
+                  'I built mobile apps, backend integrations and AI support tools, working across Flutter, Python and Firebase.',
+                ],
+                ['2020 – 2024', 'UET Lahore', 'BS Computer Science', ''],
+              ].map(([dates, org, role, desc]) => (
+                <div className="job" key={org}>
+                  <small>{dates}</small>
+                  <h3>{org}</h3>
+                  <strong>{role}</strong>
+                  {desc && <p>{desc}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        <Contact />
+      </main>
+    </div>
+  )
+}
