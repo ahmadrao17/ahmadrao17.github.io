@@ -1,0 +1,37 @@
+.orbit {
+  width: min(100%, 69svh, 680px);
+  position: relative;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--primary) 12%, transparent),
+    transparent
+  );
+}
+.orbit canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.orbit canvas:active {
+  cursor: grabbing;
+}
+.orbit output {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  font:
+    500 13px 'IBM Plex Mono',
+    monospace;
+  white-space: nowrap;
+  color: var(--blue);
+}
+@media (max-width: 760px) {
+  .orbit {
+    width: min(100%, 460px);
+  }
+}

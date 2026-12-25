@@ -1,5 +1,5 @@
 import { useMotion } from './motion'
-import { useState, useEffect, useLayoutEffect } from 'react'
+import { useState, useEffect, useLayoutEffect, lazy, Suspense } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -17,8 +17,9 @@ import {
   X,
 } from 'lucide-react'
 
-import { Keyboard } from './Experiments'
 import { Sun, Moon } from 'lucide-react'
+
+const Orbit = lazy(() => import('./lab/Orbit.jsx'))
 
 function preference(key, fallback) {
   try {
@@ -503,7 +504,9 @@ export default function App() {
               </div>
             </div>
             <div className="art">
-              <Keyboard />
+              <Suspense fallback={<div className="instrument" style={{ aspectRatio: '1' }} />}>
+                <Orbit />
+              </Suspense>
             </div>
           </div>
           <div className="rail">
